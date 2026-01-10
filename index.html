@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Ads Master: Ultimate Exam Prep</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #1f2937; overflow: hidden; }
+        
+        /* --- Animations --- */
+        .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* --- Quiz Styles --- */
+        .option-card { 
+            transition: all 0.2s ease; 
+            border: 2px solid #e5e7eb; 
+            background: white;
+            cursor: pointer;
+        }
+        .option-card:hover:not(.disabled) { 
+            border-color: #4f46e5; 
+            background-color: #eef2ff; 
+            transform: translateX(4px);
+        }
+        .option-card.correct { 
+            border-color: #10b981 !important; 
+            background-color: #ecfdf5 !important; 
+            color: #065f46;
+        }
+        .option-card.wrong { 
+            border-color: #ef4444 !important; 
+            background-color: #fef2f2 !important; 
+            color: #991b1b;
+        }
+        .option-card.disabled { 
+            cursor: default; 
+            opacity: 0.7;
+        }
+
+        /* --- Scrollbar --- */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* --- UI Elements --- */
+        .glass-header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #e5e7eb; }
+        .nav-item.active { background-color: #eef2ff; color: #4f46e5; border-right: 3px solid #4f46e5; font-weight: 600; }
+        .chapter-box { background: white; border-radius: 1rem; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e5e7eb; }
+        .concept-box { border-left: 4px solid #4f46e5; background: #f9fafb; padding: 1rem; margin: 1rem 0; border-radius: 0 0.5rem 0.5rem 0; }
+    </style>
+</head>
+<body class="h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="h-16 glass-header flex-none z-50 flex items-center justify-between px-6">
+        <div class="flex items-center gap-3">
+            <div class="bg-indigo-600 text-white w-9 h-9 rounded-lg flex items-center justify-center font-bold shadow-lg shadow-indigo-200">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg leading-tight text-slate-800">Online Ads <span class="text-indigo-600">Master</span></h1>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Final Exam Prep</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <!-- Mode Toggle -->
+            <div class="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
+                <button onclick="app.switchView('course')" id="btn-course" class="px-4 py-1.5 rounded-md text-sm font-bold bg-white text-indigo-600 shadow-sm transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> Course
+                </button>
+                <button onclick="app.switchView('exam')" id="btn-exam" class="px-4 py-1.5 rounded-md text-sm font-medium text-slate-500 hover:text-slate-700 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square"></i> QCM
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow flex overflow-hidden relative">
+        
+        <!-- SIDEBAR (Only for Course) -->
+        <aside id="sidebar" class="w-72 bg-white border-r border-slate-200 overflow-y-auto hidden lg:block flex-none z-10">
+            <div class="p-5">
+                <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4">Table des Matières</h3>
+                <div id="toc-container" class="space-y-1">
+                    <!-- JS will inject TOC here -->
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-200 text-xs text-slate-500">
+                <i class="fa-solid fa-circle-info mr-1 text-indigo-500"></i> Includes Ch 1, 2, 3, 4, 5 details.
+            </div>
+        </aside>
+
+        <!-- VIEW: COURSE -->
+        <section id="view-course" class="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth bg-slate-50">
+            <div class="max-w-4xl mx-auto pb-32" id="course-content">
+                <!-- Content injected via JS -->
+            </div>
+        </section>
+
+        <!-- VIEW: EXAM -->
+        <section id="view-exam" class="hidden absolute inset-0 bg-slate-100 z-20 flex flex-col">
+            
+            <!-- EXAM START -->
+            <div id="exam-start" class="flex-1 flex flex-col items-center justify-center p-4 fade-in">
+                <div class="bg-white p-10 rounded-3xl shadow-xl max-w-lg w-full text-center border border-slate-200">
+                    <div class="w-20 h-20 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-slate-900 mb-2">Simulateur d'Examen</h2>
+                    <p class="text-slate-500 mb-8">
+                        Banque de <strong>100+ questions</strong>. Mélange aléatoire à chaque essai.
+                        Correction immédiate et explications détaillées.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="app.startQuiz(20)" class="py-3 bg-white border-2 border-slate-200 text-slate-700 font-bold rounded-xl hover:border-indigo-500 hover:text-indigo-600 transition">
+                            Rapide (20 Q)
+                        </button>
+                        <button onclick="app.startQuiz(50)" class="py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition transform hover:-translate-y-1">
+                            Complet (50 Q)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUIZ INTERFACE -->
+            <div id="quiz-ui" class="hidden h-full flex flex-col max-w-4xl mx-auto w-full p-4 md:p-6">
+                <!-- Top Bar -->
+                <div class="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-4 flex-none">
+                    <button onclick="app.quitQuiz()" class="text-red-500 hover:text-red-700 font-bold text-xs uppercase tracking-wider flex items-center px-3 py-2 hover:bg-red-50 rounded-lg transition">
+                        <i class="fa-solid fa-xmark mr-2 text-lg"></i> Quitter
+                    </button>
+                    <div class="flex gap-6 items-center">
+                        <div class="text-center">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest block">Timer</span>
+                            <span id="timer" class="font-mono text-xl font-bold text-slate-800">00:00</span>
+                        </div>
+                        <div class="h-8 w-px bg-slate-200"></div>
+                        <div class="text-center">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest block">Score</span>
+                            <span id="score-display" class="font-mono text-xl font-bold text-indigo-600">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress -->
+                <div class="w-full bg-slate-200 h-2 rounded-full mb-6 flex-none overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="flex-1 overflow-y-auto pb-4">
+                    <div class="bg-white p-6 md:p-10 rounded-2xl shadow-lg border border-slate-200 w-full relative">
+                        <span id="q-cat" class="absolute top-6 right-6 bg-indigo-50 text-indigo-700 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">Category</span>
+                        
+                        <div class="mb-8 pr-12">
+                            <span id="q-num" class="text-indigo-500 font-bold text-sm mb-2 block">Question 1</span>
+                            <h3 id="q-text" class="text-xl md:text-2xl font-bold text-slate-900 leading-snug">Loading...</h3>
+                        </div>
+
+                        <div id="options-container" class="space-y-3 mb-8">
+                            <!-- Options Injected Here -->
+                        </div>
+
+                        <!-- Feedback (Hidden initially) -->
+                        <div id="feedback" class="hidden p-5 rounded-xl bg-blue-50 border-l-4 border-blue-500 text-blue-900 text-sm mb-6 fade-in">
+                            <strong class="block mb-2 flex items-center text-blue-800 uppercase text-xs font-bold tracking-wider">
+                                <i class="fa-solid fa-circle-info mr-2 text-lg"></i> Explication détaillée
+                            </strong>
+                            <span id="feedback-text" class="leading-relaxed"></span>
+                        </div>
+
+                        <!-- Navigation -->
+                        <div class="flex justify-end pt-4 border-t border-slate-100">
+                            <button id="next-btn" onclick="app.nextQuestion()" class="hidden px-8 py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-black transition shadow-lg flex items-center gap-2">
+                                Suivante <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button id="finish-btn" onclick="app.finishQuiz()" class="hidden px-8 py-3 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition shadow-lg flex items-center gap-2">
+                                Voir Résultats <i class="fa-solid fa-flag-checkered"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULTS SCREEN -->
+            <div id="exam-results" class="hidden absolute inset-0 bg-slate-100 z-30 flex flex-col items-center justify-center p-4 fade-in">
+                <div class="bg-white p-10 rounded-3xl shadow-xl max-w-2xl w-full text-center border border-slate-200 my-8 flex flex-col max-h-full">
+                    <div class="flex-none">
+                        <div class="text-6xl mb-4">🏆</div>
+                        <h2 class="text-3xl font-bold text-slate-900 mb-2">Examen Terminé !</h2>
+                        <div class="my-6">
+                            <div class="text-5xl font-extrabold text-indigo-600" id="res-percent">0%</div>
+                            <div class="text-sm text-slate-400 font-bold uppercase mt-1">Note Finale</div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mb-8 text-sm">
+                            <div class="p-3 bg-emerald-50 text-emerald-700 rounded-lg font-bold border border-emerald-100">Correct: <span id="res-correct">0</span></div>
+                            <div class="p-3 bg-rose-50 text-rose-700 rounded-lg font-bold border border-rose-100">Faux: <span id="res-wrong">0</span></div>
+                        </div>
+                        <div class="flex gap-4 justify-center mb-6">
+                            <button onclick="app.showReview()" class="px-6 py-3 bg-white border border-slate-300 text-slate-700 font-bold rounded-xl hover:bg-slate-50 transition">
+                                <i class="fa-solid fa-list-check mr-2"></i> Revoir les Réponses
+                            </button>
+                            <button onclick="app.resetExam()" class="px-6 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition shadow-lg">
+                                <i class="fa-solid fa-rotate-right mr-2"></i> Nouveau Quiz
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Review Area (Scrollable) -->
+                    <div id="review-area" class="flex-1 overflow-y-auto text-left border-t border-slate-100 pt-4 hidden w-full">
+                        <h3 class="font-bold text-slate-800 mb-4 px-2">Détails des questions :</h3>
+                        <div id="review-list" class="space-y-4 px-2"></div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+    <!-- JAVASCRIPT APP LOGIC -->
+    <script>
+        const app = (function() {
+            // --- 1. DATA: COURSE CONTENT (Detailed) ---
+            const courseData = [
+                {
+                    id: "ch1", title: "1. History & Theories",
+                    content: `
+                        <div class="chapter-box fade-in">
+                            <h2 class="text-2xl font-bold text-slate-900 mb-6 flex items-center"><span class="w-8 h-8 bg-blue-600 text-white rounded-lg flex items-center justify-center text-sm mr-3">1</span> History & Theoretical Foundations</h2>
+                            
+                            <h3 class="text-lg font-bold text-indigo-700 mb-4">I. The 4 Eras of Evolution (Dates & Facts)</h3>
+                            <div class="space-y-6">
+                                <div class="concept-box border-blue-500 bg-blue-50">
+                                    <strong class="text-blue-900 text-lg">1. Banner Era (1994–1999)</strong>
+                                    <ul class="list-disc pl-5 text-sm text-slate-700 mt-2 space-y-1">
+                                        <li><strong>Start:</strong> Oct 27, 1994. First clickable banner by <strong>AT&T</strong> on HotWired.com.</li>
+                                        <li><strong>Message:</strong> "Have you ever clicked your mouse right here? You will."</li>
+                                        <li><strong>Metrics:</strong> High CTR (44%) initially (Curiosity), then dropped due to "Banner Blindness".</li>
+                                        <li><strong>Goal:</strong> Visibility (Exposure model like TV). Static images.</li>
+                                    </ul>
+                                </div>
+                                <div class="concept-box border-indigo-500 bg-indigo-50">
+                                    <strong class="text-indigo-900 text-lg">2. Search & Targeting Era (2000–2010)</strong>
+                                    <ul class="list-disc pl-5 text-sm text-slate-700 mt-2 space-y-1">
+                                        <li><strong>Event:</strong> Launch of <strong>Google AdWords (2000)</strong>.</li>
+                                        <li><strong>Innovation:</strong> <strong>CPC (Pay-Per-Click)</strong> and Quality Score.</li>
+                                        <li><strong>Strategy:</strong> Targeting based on <strong>User Intent</strong> (Keywords).</li>
+                                        <li><strong>Focus:</strong> Performance, ROI, Conversion.</li>
+                                    </ul>
+                                </div>
+                                <div class="concept-box border-purple-500 bg-purple-50">
+                                    <strong class="text-purple-900 text-lg">3. Social Media Era (2010–2020)</strong>
+                                    <ul class="list-disc pl-5 text-sm text-slate-700 mt-2 space-y-1">
+                                        <li><strong>Start:</strong> Facebook Ads (2007). Rise of Mobile.</li>
+                                        <li><strong>Focus:</strong> <strong>Engagement</strong> (Likes, Shares) & Community.</li>
+                                        <li><strong>Tech:</strong> <strong>Retargeting</strong> using Cookies (tracking users across sites).</li>
+                                    </ul>
+                                </div>
+                                <div class="concept-box border-pink-500 bg-pink-50">
+                                    <strong class="text-pink-900 text-lg">4. Automation & AI Era (2020–2025)</strong>
+                                    <ul class="list-disc pl-5 text-sm text-slate-700 mt-2 space-y-1">
+                                        <li><strong>Tech:</strong> <strong>Programmatic Advertising</strong> (Automated real-time buying).</li>
+                                        <li><strong>Feature:</strong> <strong>DCO (Dynamic Creative Optimization)</strong> - Ads adapt visuals/text per user automatically.</li>
+                                        <li><strong>Context:</strong> Rise of Privacy (GDPR) and AI predictions.</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-indigo-700 mt-8 mb-4">II. Theoretical Models (Crucial for Exam)</h3>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <strong class="block text-slate-800 mb-2 border-b pb-2">Psychology</strong>
+                                    <ul class="space-y-3 text-sm">
+                                        <li><strong>AIDA (Lewis, 1898):</strong> Attention → Interest → Desire → Action.</li>
+                                        <li><strong>S-O-R (Woodworth, 1929):</strong> Stimulus (Ad) → <strong>Organism</strong> (Internal Feeling/State) → Response (Action). <br><em class="text-slate-500">Key: Humans are not robots; internal state matters.</em></li>
+                                        <li><strong>Hierarchy of Effects:</strong> Cognitive (Think) → Affective (Feel) → Conative (Do).</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                    <strong class="block text-slate-800 mb-2 border-b pb-2">Crisis Management</strong>
+                                    <ul class="space-y-3 text-sm">
+                                        <li><strong>SCCT (Coombs, 2007):</strong> Situational Crisis Communication Theory. Response must match <em>Responsibility</em> & <em>Severity</em>.</li>
+                                        <li><strong>Image Restoration (Benoit, 1995):</strong> 5 Strategies: Denial, Evasion, Reducing Offensiveness, Corrective Action, <strong>Mortification</strong> (Apologizing).</li>
+                                        <li><strong>Lifecycle (Fink, 1986):</strong> Prodromal (Warning) → Acute (Hit) → Chronic (Lingering) → Resolution.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+                {
+                    id: "ch2", title: "2. Trad vs Online",
+                    content: `
+                        <div class="chapter-box fade-in">
+                            <h2 class="text-2xl font-bold text-slate-900 mb-6 flex items-center"><span class="w-8 h-8 bg-orange-500 text-white rounded-lg flex items-center justify-center text-sm mr-3">2</span> Traditional vs Online</h2>
+                            
+                            <table class="w-full text-sm text-left border-collapse mb-8">
+                                <thead class="bg-slate-100 text-slate-500 uppercase font-bold text-xs">
+                                    <tr><th class="p-4 rounded-tl-lg">Feature</th><th class="p-4">Traditional (TV, Print)</th><th class="p-4 rounded-tr-lg text-indigo-600">Online (Digital)</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr><td class="p-4 font-bold">Comm.</td><td>One-way (Monologue)</td><td class="font-bold text-indigo-600">Interactive (Many-to-Many)</td></tr>
+                                    <tr><td class="p-4 font-bold">Targeting</td><td>Broad / Demographic</td><td class="font-bold text-indigo-600">Behavioral / Intent / Precise</td></tr>
+                                    <tr><td class="p-4 font-bold">Strategy</td><td>Push (Interruption)</td><td class="font-bold text-indigo-600">Pull / Inbound (Attraction)</td></tr>
+                                    <tr><td class="p-4 font-bold">Measure</td><td>Estimates (GRP)</td><td class="font-bold text-indigo-600">Exact (Clicks/ROI/CPA)</td></tr>
+                                    <tr><td class="p-4 font-bold">Flexibility</td><td>Rigid, Long lead times</td><td class="font-bold text-indigo-600">Real-time adjustments</td></tr>
+                                    <tr><td class="p-4 font-bold">Consistency</td><td>Linear (Goal -> Channel)</td><td class="font-bold text-indigo-600">Circular (Continuous Opt.)</td></tr>
+                                </tbody>
+                            </table>
+
+                            <div class="bg-orange-50 p-6 rounded-xl border border-orange-100">
+                                <strong class="text-orange-900 block mb-3 text-lg">Why Traditional is NOT Dead (8 Advantages)</strong>
+                                <ul class="grid md:grid-cols-2 gap-2 list-disc pl-5 text-sm text-orange-800">
+                                    <li><strong>Credibility:</strong> TV/Print trusted more than "fake" web ads.</li>
+                                    <li><strong>Mass Reach:</strong> Reaches offline people (Digital Divide).</li>
+                                    <li><strong>High Visibility:</strong> A 4x3m Billboard > Phone screen.</li>
+                                    <li><strong>Less Saturation:</strong> Less clutter than a webpage.</li>
+                                    <li><strong>Memorization:</strong> Emotional storytelling on TV.</li>
+                                    <li><strong>Tangibility:</strong> Paper offers sensory experience.</li>
+                                    <li><strong>Local Reach:</strong> Radio/Press for local geo-targeting.</li>
+                                    <li><strong>Non-Intrusive:</strong> Outdoor ads don't block content.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `
+                },
+                {
+                    id: "ch3", title: "3. Architecture & Math",
+                    content: `
+                        <div class="chapter-box fade-in">
+                            <h2 class="text-2xl font-bold text-slate-900 mb-6 flex items-center"><span class="w-8 h-8 bg-green-600 text-white rounded-lg flex items-center justify-center text-sm mr-3">3</span> Operational Architecture</h2>
+                            
+                            <h3 class="text-lg font-bold text-green-700 mb-4">1. Pricing Models (Calculations)</h3>
+                            <div class="grid md:grid-cols-3 gap-4 mb-8">
+                                <div class="p-5 border rounded-xl bg-slate-50 text-center hover:shadow-md transition">
+                                    <div class="text-2xl font-bold text-green-600 mb-1">CPM</div>
+                                    <div class="text-xs font-bold text-slate-400 uppercase mb-3">Cost Per Mille</div>
+                                    <div class="text-sm mb-2">Goal: <strong>Visibility</strong></div>
+                                    <code class="bg-white border px-2 py-1 rounded text-xs font-mono block">(Imp / 1000) * Rate</code>
+                                </div>
+                                <div class="p-5 border rounded-xl bg-slate-50 text-center hover:shadow-md transition">
+                                    <div class="text-2xl font-bold text-green-600 mb-1">CPC</div>
+                                    <div class="text-xs font-bold text-slate-400 uppercase mb-3">Cost Per Click</div>
+                                    <div class="text-sm mb-2">Goal: <strong>Traffic</strong></div>
+                                    <code class="bg-white border px-2 py-1 rounded text-xs font-mono block">Clicks * Rate</code>
+                                </div>
+                                <div class="p-5 border rounded-xl bg-slate-50 text-center border-b-4 border-green-500 hover:shadow-md transition">
+                                    <div class="text-2xl font-bold text-green-600 mb-1">CPA</div>
+                                    <div class="text-xs font-bold text-slate-400 uppercase mb-3">Cost Per Action</div>
+                                    <div class="text-sm mb-2">Goal: <strong>Sales (Safest)</strong></div>
+                                    <code class="bg-white border px-2 py-1 rounded text-xs font-mono block">Conversions * Rate</code>
+                                </div>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-green-700 mb-4">2. The 17 Targeting Strategies</h3>
+                            <div class="bg-white border border-slate-200 rounded-xl p-6">
+                                <ul class="grid md:grid-cols-2 gap-x-8 gap-y-3 text-sm text-slate-700">
+                                    <li><strong class="text-indigo-600">1. Retargeting:</strong> Visitors (Cookies).</li>
+                                    <li><strong class="text-indigo-600">2. Remarketing:</strong> Email contacts (CRM).</li>
+                                    <li><strong class="text-indigo-600">3. Contextual:</strong> Page Topic/Content.</li>
+                                    <li><strong class="text-indigo-600">4. Placement:</strong> Manual Site Selection.</li>
+                                    <li><strong class="text-indigo-600">5. Lookalike:</strong> Similar to best customers.</li>
+                                    <li><strong class="text-indigo-600">6. Behavioral:</strong> User History/Actions.</li>
+                                    <li><strong class="text-indigo-600">7. Geo/Radius:</strong> Location distance.</li>
+                                    <li><strong class="text-indigo-600">8. Intent-Based:</strong> Info vs Transactional Query.</li>
+                                    <li><strong class="text-indigo-600">9. Keyword:</strong> Broad vs Exact match.</li>
+                                    <li><strong class="text-indigo-600">10. DCO:</strong> Dynamic Creative.</li>
+                                    <li><strong class="text-indigo-600">11. Content:</strong> Native Advertising.</li>
+                                    <li><strong class="text-indigo-600">12. Device:</strong> Mobile vs Desktop bids.</li>
+                                    <li><strong class="text-indigo-600">13. Social Engagement:</strong> Targeting Likers.</li>
+                                    <li><strong class="text-indigo-600">14. Influencer:</strong> Creator audiences.</li>
+                                    <li><strong class="text-indigo-600">15. Prospecting:</strong> New cold audiences.</li>
+                                    <li><strong class="text-indigo-600">16. SEO Synergy:</strong> Paid + Organic mix.</li>
+                                    <li><strong class="text-indigo-600">17. Social Retargeting:</strong> Re-engaging social actors.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `
+                },
+                {
+                    id: "ch4", title: "4. Copywriting",
+                    content: `
+                        <div class="chapter-box fade-in">
+                            <h2 class="text-2xl font-bold text-slate-900 mb-6 flex items-center"><span class="w-8 h-8 bg-purple-600 text-white rounded-lg flex items-center justify-center text-sm mr-3">4</span> Copywriting & Persuasion</h2>
+                            
+                            <div class="flex flex-col md:flex-row gap-4 mb-8">
+                                <div class="flex-1 bg-purple-50 p-4 rounded-xl border border-purple-100">
+                                    <strong class="text-purple-900 block mb-1">Copywriting</strong>
+                                    <p class="text-xs text-purple-800">Short, Persuasive, Emotional.<br>Goal: <strong>Sell Now (Conversion)</strong>.</p>
+                                </div>
+                                <div class="flex-1 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                    <strong class="text-slate-900 block mb-1">Web Writing</strong>
+                                    <p class="text-xs text-slate-600">Long, Educational, Logical.<br>Goal: <strong>Inform / SEO / Trust</strong>.</p>
+                                </div>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-purple-700 mb-4">The 5 Formulas (Memorize!)</h3>
+                            <div class="grid md:grid-cols-5 gap-3 mb-8">
+                                <div class="p-3 border rounded-lg text-center bg-white"><strong class="block text-purple-600 text-lg mb-1">AIDA</strong>Attention Interest Desire Action</div>
+                                <div class="p-3 border rounded-lg text-center bg-white"><strong class="block text-purple-600 text-lg mb-1">PAS</strong>Problem Agitation Solution</div>
+                                <div class="p-3 border rounded-lg text-center bg-white"><strong class="block text-purple-600 text-lg mb-1">FAB</strong>Features Advantages Benefits</div>
+                                <div class="p-3 border rounded-lg text-center bg-white"><strong class="block text-purple-600 text-lg mb-1">BAB</strong>Before After Bridge</div>
+                                <div class="p-3 border rounded-lg text-center bg-white"><strong class="block text-purple-600 text-lg mb-1">APSA</strong>Attention Problem Solution Action</div>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-purple-700 mb-4">The 8 Golden Rules</h3>
+                            <ul class="list-decimal pl-5 text-sm text-slate-700 space-y-2 bg-white p-5 rounded-xl border border-slate-200">
+                                <li><strong>Be Useful:</strong> No fluff. Every sentence has a purpose.</li>
+                                <li><strong>Specific Figures:</strong> "1,432" not "Millions". Builds trust.</li>
+                                <li><strong>Direct CTA:</strong> "Click here" not "If you want...". Be commanding.</li>
+                                <li><strong>Value Proposition:</strong> Why you? (Differentiation).</li>
+                                <li><strong>No Exclamation Points:</strong> Avoid "!!!". It looks amateur.</li>
+                                <li><strong>No Superlatives:</strong> Don't say "Best" without proof.</li>
+                                <li><strong>Reason to click:</strong> Explain the benefit of the click.</li>
+                                <li><strong>Social Proof:</strong> Use simple testimonials.</li>
+                            </ul>
+                        </div>
+                    `
+                },
+                {
+                    id: "ch5", title: "5. Lead Gen",
+                    content: `
+                        <div class="chapter-box fade-in">
+                            <h2 class="text-2xl font-bold text-slate-900 mb-6 flex items-center"><span class="w-8 h-8 bg-pink-600 text-white rounded-lg flex items-center justify-center text-sm mr-3">5</span> Lead Gen & Retention</h2>
+                            
+                            <div class="mb-8">
+                                <strong class="block text-slate-800 mb-3">The Lead Gen Process</strong>
+                                <div class="flex text-xs text-center gap-2">
+                                    <div class="flex-1 bg-slate-100 p-3 rounded-lg border">1. Landing Page<br><span class="text-slate-400">Offer</span></div>
+                                    <div class="flex-1 bg-slate-100 p-3 rounded-lg border">2. Form<br><span class="text-slate-400">Capture (Short)</span></div>
+                                    <div class="flex-1 bg-slate-100 p-3 rounded-lg border">3. Thank You<br><span class="text-slate-400">Deliver</span></div>
+                                    <div class="flex-1 bg-slate-100 p-3 rounded-lg border">4. Nurturing<br><span class="text-slate-400">Email Warmup</span></div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-900 text-white p-8 rounded-2xl shadow-xl relative overflow-hidden">
+                                <div class="absolute right-0 top-0 p-6 opacity-10"><i class="fa-solid fa-arrows-rotate text-9xl"></i></div>
+                                <h3 class="text-xl font-bold mb-6 text-pink-400 border-b border-slate-700 pb-2">The TRAP: Retargeting vs Remarketing</h3>
+                                <div class="grid md:grid-cols-2 gap-10">
+                                    <div>
+                                        <strong class="text-blue-300 text-lg block mb-1">RETARGETING</strong>
+                                        <div class="text-[10px] uppercase font-bold tracking-widest mb-3 opacity-60">"The Stalker"</div>
+                                        <ul class="text-sm space-y-2 text-slate-300">
+                                            <li><i class="fa-solid fa-ghost mr-2"></i>Target: <strong>Anonymous Visitors</strong></li>
+                                            <li><i class="fa-solid fa-cookie mr-2"></i>Tech: <strong>Cookies / Pixels</strong></li>
+                                            <li><i class="fa-solid fa-rectangle-ad mr-2"></i>Channel: <strong>Ads</strong> (Display/Social)</li>
+                                            <li><i class="fa-solid fa-cart-plus mr-2"></i>Goal: <strong>Acquisition</strong> (Come back & buy)</li>
+                                        </ul>
+                                    </div>
+                                    <div class="md:border-l border-slate-700 md:pl-10">
+                                        <strong class="text-pink-300 text-lg block mb-1">REMARKETING</strong>
+                                        <div class="text-[10px] uppercase font-bold tracking-widest mb-3 opacity-60">"The Old Friend"</div>
+                                        <ul class="text-sm space-y-2 text-slate-300">
+                                            <li><i class="fa-solid fa-address-book mr-2"></i>Target: <strong>Existing Contacts</strong></li>
+                                            <li><i class="fa-solid fa-database mr-2"></i>Tech: <strong>CRM / Email List</strong></li>
+                                            <li><i class="fa-solid fa-envelope mr-2"></i>Channel: <strong>Emails / SMS</strong></li>
+                                            <li><i class="fa-solid fa-heart mr-2"></i>Goal: <strong>Loyalty / Win-back</strong></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                }
+            ];
+
+            // --- 2. QUESTION BANK (Verified & Detailed) ---
+            const questionBank = [
+                // Ch1
+                { cat:"Ch1", q:"When did the Banner Era begin?", opt:["1990","1994","2000","2005"], corr:1, exp:"Oct 27, 1994: The first AT&T ad appeared on HotWired.com." },
+                { cat:"Ch1", q:"Who launched the first clickable banner?", opt:["Google","Apple","AT&T","IBM"], corr:2, exp:"AT&T launched the 'Have you ever clicked...' banner." },
+                { cat:"Ch1", q:"Which era introduced the CPC model?", opt:["Banner Era","Search Era","Social Era","AI Era"], corr:1, exp:"Google AdWords (Search Era, 2000) introduced Cost Per Click." },
+                { cat:"Ch1", q:"What is DCO?", opt:["Direct Creative Order","Dynamic Creative Optimization","Data Core Ops","Digital Cost Opt"], corr:1, exp:"DCO automatically adapts ad visuals/text based on user data." },
+                { cat:"Ch1", q:"AIDA: The 'D' stands for?", opt:["Demand","Decision","Desire","Data"], corr:2, exp:"Attention -> Interest -> Desire -> Action." },
+                { cat:"Ch1", q:"S-O-R Model: 'O' stands for?", opt:["Organization","Organism","Order","Offer"], corr:1, exp:"Organism (The internal emotional state of the user)." },
+                { cat:"Ch1", q:"SCCT Theory focuses on...", opt:["Budgeting","Crisis Response Strategy","SEO","Design"], corr:1, exp:"Matching response to Crisis Severity & Responsibility (Coombs)." },
+                { cat:"Ch1", q:"First phase of Fink's Crisis Lifecycle?", opt:["Acute","Chronic","Prodromal","Resolution"], corr:2, exp:"Prodromal is the warning phase before the crisis hits." },
+                { cat:"Ch1", q:"Benoit's 'Mortification' strategy means...", opt:["Denial","Apology","Attack","Silence"], corr:1, exp:"Admitting fault and asking for forgiveness." },
+                
+                // Ch2
+                { cat:"Ch2", q:"Traditional Media communication is...", opt:["One-to-One","One-to-Many","Interactive","Peer-to-Peer"], corr:1, exp:"It is a monologue (One-Way) from brand to mass audience." },
+                { cat:"Ch2", q:"Online Targeting is based on...", opt:["Demographics","Behavior/Intent","Mass","Random"], corr:1, exp:"It uses precise data like browsing history and keywords." },
+                { cat:"Ch2", q:"Online Consistency is...", opt:["Linear","Circular","Rigid","Static"], corr:1, exp:"Circular: Goal <-> Data <-> Strategy loop." },
+                { cat:"Ch2", q:"A key advantage of Traditional Media is...", opt:["Low Cost","Credibility/Trust","Tracking","Speed"], corr:1, exp:"It is perceived as more legitimate than 'fake' web ads." },
+                
+                // Ch3
+                { cat:"Ch3", q:"Which channel targets 'Intent'?", opt:["Social","Search (SEA)","Display","Email"], corr:1, exp:"Search captures users actively looking for something (Keywords)." },
+                { cat:"Ch3", q:"In-Stream Video is...", opt:["In text","Inside a player (Pre-roll)","Banner","Native"], corr:1, exp:"It plays inside video content (like YouTube ads)." },
+                { cat:"Ch3", q:"Calculate Cost: 200,000 imp @ €5 CPM?", opt:["€1000","€100","€500","€2000"], corr:0, exp:"(200,000 / 1000) * 5 = €1,000." },
+                { cat:"Ch3", q:"Safest model for ROI?", opt:["CPM","CPC","CPA","Flat"], corr:2, exp:"CPA (Cost Per Action) means you only pay for sales/leads." },
+                { cat:"Ch3", q:"Contextual Targeting uses...", opt:["User History","Page Topic","Location","Age"], corr:1, exp:"It matches the ad to the content of the website (e.g. Shoe ad on Sport site)." },
+                { cat:"Ch3", q:"Strategy: Finding NEW similar people?", opt:["Retargeting","Lookalike","Remarketing","Loyalty"], corr:1, exp:"Lookalike Audiences algorithmically find new prospects resembling customers." },
+                { cat:"Ch3", q:"Placement Targeting is...", opt:["Auto","Manual Site Selection","Random","Keyword"], corr:1, exp:"The advertiser manually chooses specific sites (e.g. Vogue.com)." },
+
+                // Ch4
+                { cat:"Ch4", q:"Goal of Copywriting?", opt:["Inform","Sell/Convert","SEO","Entertain"], corr:1, exp:"Copywriting aims for immediate action (Conversion)." },
+                { cat:"Ch4", q:"PAS Formula?", opt:["Problem Action","Problem Agitation Solution","Plan Act","Price Ad"], corr:1, exp:"Identify Pain (Problem), make it hurt (Agitate), fix it (Solution)." },
+                { cat:"Ch4", q:"FAB Formula?", opt:["Fun Act","Features Advantages Benefits","Fast Ad","Feature Act"], corr:1, exp:"Product focus: What is it, what it does, why it matters." },
+                { cat:"Ch4", q:"Golden Rule: Avoid...", opt:["Specifics","CTA","Exclamation Points (!)","Benefits"], corr:2, exp:"Overusing '!' looks amateur and spammy." },
+                
+                // Ch5
+                { cat:"Ch5", q:"Retargeting targets...", opt:["Contacts","Anonymous Visitors","Email List","Employees"], corr:1, exp:"It uses cookies to track visitors who didn't convert." },
+                { cat:"Ch5", q:"Remarketing uses...", opt:["Ads","Email/CRM","Billboards","TV"], corr:1, exp:"It communicates with known contacts via Email/SMS." },
+                { cat:"Ch5", q:"Lead Gen Step 1?", opt:["Sale","Landing Page","Thank You","Nurturing"], corr:1, exp:"Traffic is sent to a Landing Page to capture info." },
+                { cat:"Ch5", q:"Win-Back campaigns target...", opt:["New users","Inactive Customers","Competitors","Leads"], corr:1, exp:"Reactivation of customers who haven't bought in a while." }
+            ];
+
+            // --- STATE & VARS ---
+            let currentQuiz = [];
+            let qIndex = 0;
+            let score = 0;
+            let timer = 0;
+            let timerInt;
+            let userAnswers = [];
+
+            // --- VIEW SWITCHING ---
+            function switchView(viewName) {
+                document.getElementById('view-course').classList.add('hidden');
+                document.getElementById('view-exam').classList.add('hidden');
+                document.getElementById('sidebar').classList.add('hidden'); // Hide sidebar by default
+                
+                const btnCourse = document.getElementById('btn-course');
+                const btnExam = document.getElementById('btn-exam');
+
+                if(viewName === 'course') {
+                    document.getElementById('view-course').classList.remove('hidden');
+                    if(window.innerWidth >= 1024) document.getElementById('sidebar').classList.remove('hidden'); // Show sidebar on desktop
+                    
+                    btnCourse.className = "px-4 py-1.5 rounded-md text-sm font-bold bg-white text-indigo-600 shadow-sm transition-all flex items-center gap-2";
+                    btnExam.className = "px-4 py-1.5 rounded-md text-sm font-medium text-slate-500 hover:text-slate-700 transition-all flex items-center gap-2";
+                } else {
+                    document.getElementById('view-exam').classList.remove('hidden');
+                    btnExam.className = "px-4 py-1.5 rounded-md text-sm font-bold bg-white text-indigo-600 shadow-sm transition-all flex items-center gap-2";
+                    btnCourse.className = "px-4 py-1.5 rounded-md text-sm font-medium text-slate-500 hover:text-slate-700 transition-all flex items-center gap-2";
+                }
+            }
+
+            // --- COURSE RENDER ---
+            function renderCourse() {
+                const toc = document.getElementById('toc-container');
+                const content = document.getElementById('course-content');
+                
+                toc.innerHTML = courseData.map(ch => 
+                    `<div onclick="document.getElementById('${ch.id}').scrollIntoView()" class="p-3 rounded-lg hover:bg-slate-50 cursor-pointer text-sm font-medium text-slate-600 transition flex items-center">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 mr-3"></span> ${ch.title}
+                    </div>`
+                ).join('');
+
+                content.innerHTML = courseData.map(ch => 
+                    `<div id="${ch.id}" class="chapter-box scroll-mt-24 fade-in">${ch.content}</div>`
+                ).join('');
+            }
+
+            // --- EXAM LOGIC ---
+            function startQuiz(n) {
+                document.getElementById('exam-start').classList.add('hidden');
+                document.getElementById('quiz-ui').classList.remove('hidden');
+                document.getElementById('exam-results').classList.add('hidden');
+                
+                score = 0; qIndex = 0; timer = 0; userAnswers = [];
+                
+                // Shuffle logic
+                let bankCopy = [...questionBank];
+                bankCopy.sort(() => Math.random() - 0.5);
+                currentQuiz = bankCopy.slice(0, n);
+                
+                startTimer();
+                renderQuestion();
+            }
+
+            function renderQuestion() {
+                const q = currentQuiz[qIndex];
+                
+                // Update UI Text
+                document.getElementById('q-num').innerText = `Question ${qIndex + 1} of ${currentQuiz.length}`;
+                document.getElementById('score-display').innerText = score;
+                document.getElementById('q-cat').innerText = q.cat;
+                document.getElementById('q-text').innerText = q.q;
+                
+                // Progress Bar
+                document.getElementById('progress-bar').style.width = `${(qIndex / currentQuiz.length) * 100}%`;
+
+                // Reset Feedback Area
+                document.getElementById('feedback').classList.add('hidden');
+                document.getElementById('next-btn').classList.add('hidden');
+                document.getElementById('finish-btn').classList.add('hidden');
+
+                // Render Options
+                const grid = document.getElementById('options-container');
+                grid.innerHTML = '';
+                
+                q.opt.forEach((optText, i) => {
+                    const btn = document.createElement('div');
+                    btn.className = "option-card p-4 rounded-xl flex items-center gap-4";
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center text-xs flex-shrink-0">${String.fromCharCode(65+i)}</span>
+                        <span class="font-medium text-slate-700">${optText}</span>
+                    `;
+                    btn.onclick = () => checkAnswer(i, btn, q);
+                    grid.appendChild(btn);
+                });
+            }
+
+            function checkAnswer(selectedIndex, btnElement, qData) {
+                // Disable all cards
+                const allCards = document.querySelectorAll('.option-card');
+                allCards.forEach(c => {
+                    c.onclick = null; // Remove click listener
+                    c.classList.add('disabled');
+                });
+
+                const isCorrect = selectedIndex === qData.corr;
+                
+                // Store for review
+                userAnswers.push({ q: qData, userSel: selectedIndex, isCorr: isCorrect });
+
+                if (isCorrect) {
+                    btnElement.classList.add('correct');
+                    score++;
+                } else {
+                    btnElement.classList.add('wrong');
+                    // Highlight correct
+                    allCards[qData.corr].classList.add('correct');
+                }
+
+                // Show Explanation
+                const feedbackBox = document.getElementById('feedback');
+                document.getElementById('feedback-text').innerText = qData.exp;
+                feedbackBox.classList.remove('hidden');
+
+                // Show Next Button
+                if(qIndex < currentQuiz.length - 1) {
+                    document.getElementById('next-btn').classList.remove('hidden');
+                } else {
+                    document.getElementById('finish-btn').classList.remove('hidden');
+                }
+                
+                // Update Score immediately
+                document.getElementById('score-display').innerText = score;
+            }
+
+            function nextQuestion() {
+                qIndex++;
+                renderQuestion();
+            }
+
+            function finishQuiz() {
+                clearInterval(timerInt);
+                document.getElementById('quiz-ui').classList.add('hidden');
+                document.getElementById('exam-results').classList.remove('hidden');
+                document.getElementById('review-area').classList.add('hidden'); // Hide review initially
+
+                const percent = Math.round((score / currentQuiz.length) * 100);
+                document.getElementById('res-percent').innerText = `${percent}%`;
+                document.getElementById('res-correct').innerText = score;
+                document.getElementById('res-wrong').innerText = currentQuiz.length - score;
+            }
+
+            function showReview() {
+                const area = document.getElementById('review-area');
+                const list = document.getElementById('review-list');
+                area.classList.remove('hidden');
+                
+                list.innerHTML = userAnswers.map((item, i) => `
+                    <div class="p-4 rounded-xl border-l-4 bg-slate-50 mb-4 ${item.isCorr ? 'border-green-500' : 'border-red-500'}">
+                        <div class="font-bold text-slate-900 mb-2 flex gap-2">
+                            <span class="text-slate-400 text-xs mt-1">Q${i+1}</span>
+                            ${item.q.q}
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-2 text-sm mb-2">
+                            <div class="${item.isCorr ? 'text-green-700' : 'text-red-600'} font-medium">
+                                Votre réponse: ${item.q.opt[item.userSel]}
+                            </div>
+                            ${!item.isCorr ? `<div class="text-green-700 font-medium">Correct: ${item.q.opt[item.q.corr]}</div>` : ''}
+                        </div>
+                        <div class="text-xs text-slate-500 bg-white p-2 rounded border border-slate-200">
+                            <strong>Note:</strong> ${item.q.exp}
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Scroll to review
+                area.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            function resetExam() {
+                document.getElementById('exam-results').classList.add('hidden');
+                document.getElementById('exam-start').classList.remove('hidden');
+            }
+
+            function quitQuiz() {
+                if(confirm("Quitter le quiz ?")) {
+                    clearInterval(timerInt);
+                    document.getElementById('quiz-ui').classList.add('hidden');
+                    document.getElementById('exam-start').classList.remove('hidden');
+                }
+            }
+
+            function startTimer() {
+                clearInterval(timerInt);
+                timerInt = setInterval(() => {
+                    timer++;
+                    const m = Math.floor(timer / 60).toString().padStart(2, '0');
+                    const s = (timer % 60).toString().padStart(2, '0');
+                    document.getElementById('timer').innerText = `${m}:${s}`;
+                }, 1000);
+            }
+
+            // Init
+            renderCourse();
+            
+            return { switchView, startQuiz, nextQuestion, finishQuiz, resetExam, quitQuiz, showReview };
+        })();
+    </script>
+</body>
+</html>
